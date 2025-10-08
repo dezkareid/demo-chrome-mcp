@@ -1,95 +1,81 @@
-import Image from "next/image";
 import styles from "./page.module.css";
 
-export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.tsx</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+interface Pokemon {
+  id: number;
+  name: string;
+  sprites: {
+    other: {
+      'official-artwork': {
+        front_default: string;
+      }
+    }
+  };
+  types: Array<{
+    type: {
+      name: string;
+    }
+  }>;
+}
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
+async function fetchPokemon(): Promise<Pokemon[]> {
+  try {
+    const response = await fetch('https://pokeapi.co/api/v2/pokemon?limit=50');
+    const data = await response.json();
+    
+    const pokemonDetails = await Promise.all(
+      data.results.map(async (poke: any) => {
+        const detailResponse = await fetch(poke.url);
+        return detailResponse.json();
+      })
+    );
+    
+    return pokemonDetails;
+  } catch (error) {
+    console.error('Failed to fetch Pokemon:', error);
+    return [];
+  }
+}
+
+export default async function Home() {
+  const pokemon = await fetchPokemon();
+
+  return (
+    <div className={styles.container}>
+      <div className={styles.stickyHeader}>
+        <h1 className={styles.title}>Pokemon Collection</h1>
+        <div className={styles.subtitle}>Gotta catch 'em all!</div>
+        <div className={styles.searchBar}>
+          <input type="text" placeholder="Search Pokemon..." className={styles.searchInput} />
         </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
+      
+      <div className={styles.pokemonGrid}>
+        {pokemon.map((poke) => (
+          <div key={poke.id} className={styles.pokemonCard}>
+            <img 
+              src={poke.sprites.other['official-artwork'].front_default}
+              className={styles.pokemonImage}
+              width="300"
+              height="300"
+            />
+            <div className={styles.pokemonInfo}>
+              <div className={styles.pokemonName}>{poke.name}</div>
+              <div className={styles.pokemonId}>#{poke.id.toString().padStart(3, '0')}</div>
+              <div className={styles.pokemonTypes}>
+                {poke.types.map((type) => (
+                  <span key={type.type.name} className={`${styles.typeTag} ${styles[type.type.name]}`}>
+                    {type.type.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      
+      <div className={styles.footer}>
+        <div className={styles.footerText}>© 2024 Pokemon Demo - All rights reserved</div>
+      </div>
     </div>
   );
 }
