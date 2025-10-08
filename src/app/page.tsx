@@ -1,4 +1,5 @@
 import styles from "./page.module.css";
+import PokemonCard from "./components/PokemonCard";
 
 interface Pokemon {
   id: number;
@@ -41,41 +42,30 @@ export default async function Home() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.stickyHeader}>
+      <header className={styles.stickyHeader} role="banner">
         <h1 className={styles.title}>Pokemon Collection</h1>
         <div className={styles.subtitle}>Gotta catch 'em all!</div>
-        <div className={styles.searchBar}>
-          <input type="text" placeholder="Search Pokemon..." className={styles.searchInput} />
+        <div className={styles.searchBar} role="search">
+          <label htmlFor="pokemon-search" className={styles.searchLabel}>Search Pokemon:</label>
+          <input 
+            type="text" 
+            id="pokemon-search"
+            placeholder="Search Pokemon..." 
+            className={styles.searchInput}
+            aria-label="Search for Pokemon by name"
+          />
         </div>
-      </div>
+      </header>
       
-      <div className={styles.pokemonGrid}>
+      <main className={styles.pokemonGrid} role="main" aria-label="Pokemon collection grid">
         {pokemon.map((poke) => (
-          <div key={poke.id} className={styles.pokemonCard}>
-            <img 
-              src={poke.sprites.other['official-artwork'].front_default}
-              className={styles.pokemonImage}
-              width="300"
-              height="300"
-            />
-            <div className={styles.pokemonInfo}>
-              <div className={styles.pokemonName}>{poke.name}</div>
-              <div className={styles.pokemonId}>#{poke.id.toString().padStart(3, '0')}</div>
-              <div className={styles.pokemonTypes}>
-                {poke.types.map((type) => (
-                  <span key={type.type.name} className={`${styles.typeTag} ${styles[type.type.name]}`}>
-                    {type.type.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
+          <PokemonCard key={poke.id} poke={poke} />
         ))}
-      </div>
+      </main>
       
-      <div className={styles.footer}>
+      <footer className={styles.footer} role="contentinfo">
         <div className={styles.footerText}>© 2024 Pokemon Demo - All rights reserved</div>
-      </div>
+      </footer>
     </div>
   );
 }

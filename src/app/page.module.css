@@ -31,6 +31,16 @@
 
 .searchBar {
   margin-top: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.searchLabel {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 .searchInput {
@@ -42,6 +52,13 @@
   max-width: 90%;
   background: rgba(255, 255, 255, 0.9);
   outline: none;
+  transition: all 0.3s ease;
+}
+
+.searchInput:focus {
+  outline: 3px solid #ffff00;
+  outline-offset: 2px;
+  box-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
 }
 
 .title {
@@ -71,13 +88,26 @@
   border-radius: 15px;
   padding: 20px;
   box-shadow: 0 8px 16px rgba(0,0,0,0.2);
-  transition: transform 0.3s ease;
+  transition: all 0.3s ease;
   cursor: pointer;
   border: 3px solid #3b4cca;
+  outline: none;
 }
 
 .pokemonCard:hover {
   transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.3);
+}
+
+.pokemonCard:focus {
+  outline: 3px solid #ffff00;
+  outline-offset: 3px;
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.3), 0 0 12px rgba(255, 255, 0, 0.5);
+}
+
+.pokemonCard:focus .pokemonName {
+  text-decoration: underline;
 }
 
 .pokemonImage {
