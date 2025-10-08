@@ -38,8 +38,11 @@ export default function PokemonCard({ poke }: { poke: Pokemon }) {
         src={poke.sprites.other['official-artwork'].front_default}
         alt={`${poke.name} - Pokemon #${poke.id.toString().padStart(3, '0')}`}
         className={styles.pokemonImage}
-        width="300"
-        height="300"
+        width="250"
+        height="250"
+        loading={poke.id <= 6 ? "eager" : "lazy"}
+        fetchPriority={poke.id === 1 ? "high" : "low"}
+        decoding="async"
       />
       <div className={styles.pokemonInfo}>
         <h2 className={styles.pokemonName}>{poke.name}</h2>
